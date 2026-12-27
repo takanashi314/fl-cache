@@ -1,3 +1,7 @@
-.git
-.venv
-__pycache__
+*
+!app.py
+!gunicorn.conf.py
+!pyproject.toml
+!uv.lock
+!static
+!templates

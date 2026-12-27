@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_call: # deploy.yml から呼ばれる
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: pipx install uv
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: docker build -t app .
+      - name: コンテナを起動して応答を確認
+        run: |
+          docker run -d --name app -e PORT=8080 -p 8080:8080 app
+          curl --fail --silent --show-error --retry 10 --retry-delay 1 --retry-all-errors http://localhost:8080/health
+      - if: failure()
+        run: docker logs app
+
+  terraform:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      TERRAFORM: docker run --rm -v ${{ github.workspace }}/infra:/infra -w /infra hashicorp/terraform:1.17.3
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: $TERRAFORM fmt -check -diff
+      - run: $TERRAFORM init -backend=false -lockfile=readonly
+      - run: $TERRAFORM validate
