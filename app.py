@@ -11,3 +11,10 @@ app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 60 * 60 * 24
 @app.route("/")
 def index():
     return render_template("index.html")
+
+
+# デプロイ時の動作確認用。Cloud Run では末尾が z のパス(/healthz など)が
+# 予約されていて使えないことがあるため、/health にしている。
+@app.route("/health")
+def health():
+    return {"status": "ok"}

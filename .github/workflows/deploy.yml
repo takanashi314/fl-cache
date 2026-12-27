@@ -1,0 +1,72 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# デプロイは1つずつ順番に行い、途中で打ち切らない
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    # infra/ の構築と Variables の登録が済むまではスキップする
+    if: github.ref == 'refs/heads/main' && vars.GCP_WORKLOAD_IDENTITY_PROVIDER != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # Google Cloud への鍵なし認証に必要
+    env:
+      IMAGE: ${{ vars.GCP_IMAGE }}
+      REGION: ${{ vars.GCP_REGION }}
+      SERVICE: ${{ vars.GCP_SERVICE }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SERVICE_ACCOUNT }}
+
+      - name: イメージをビルドして登録
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          # 再実行してもタグが重ならないように、実行番号も付ける
+          tag="$IMAGE:$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          docker build -t "$tag" .
+          docker push "$tag"
+          # 以後はタグではなく、中身を一意に指すダイジェストで指定する
+          echo "DIGEST=$(docker inspect --format '{{index .RepoDigests 0}}' "$tag")" >> "$GITHUB_ENV"
+
+      - name: トラフィックを流さずにデプロイ
+        run: |
+          gcloud run deploy "$SERVICE" --region "$REGION" --image "$DIGEST" --no-traffic --tag candidate --quiet
+          candidate=$(gcloud run services describe "$SERVICE" --region "$REGION" --format json \
+            | jq -ce '.status.traffic[] | select(.tag == "candidate")')
+          echo "REVISION=$(jq -er .revisionName <<< "$candidate")" >> "$GITHUB_ENV"
+          echo "CANDIDATE_URL=$(jq -er .url <<< "$candidate")" >> "$GITHUB_ENV"
+
+      - name: 新しいリビジョンの動作確認
+        run: |
+          for path in /health / /static/cat.svg; do
+            curl --fail --silent --show-error --output /dev/null --max-time 30 \
+              --retry 5 --retry-delay 3 --retry-all-errors "$CANDIDATE_URL$path"
+          done
+
+      - name: トラフィックを切り替え
+        run: |
+          gcloud run services update-traffic "$SERVICE" --region "$REGION" --to-revisions "$REVISION=100" --quiet
+          echo "\`$REVISION\` に切り替えました" >> "$GITHUB_STEP_SUMMARY"
