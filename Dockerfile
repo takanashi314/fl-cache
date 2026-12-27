@@ -8,4 +8,5 @@ RUN uv sync --locked --no-dev
 COPY . .
 
 EXPOSE 5000
-CMD ["uv", "run", "--no-sync", "flask", "run", "--host=0.0.0.0"]
+# Cloud Run は待ち受けるポートを環境変数 PORT で渡してくる。未設定なら 5000 を使う
+CMD ["sh", "-c", "exec uv run --no-sync gunicorn --bind 0.0.0.0:${PORT:-5000} --workers 1 --threads 8 --access-logfile - app:app"]

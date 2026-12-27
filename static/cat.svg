@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 475 475" width="475" height="475">
+  <title>猫</title>
+  <g stroke="#6b4a3a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- しっぽ -->
+    <path d="M308 412 C388 424 412 366 384 338" fill="none" stroke-width="42"/>
+    <path d="M308 412 C388 424 412 366 384 338" fill="none" stroke="#ffc078" stroke-width="30"/>
+    <path d="M388 344 L384 338" fill="none" stroke="#fff6e9" stroke-width="30"/>
+    <!-- 体 -->
+    <path d="M172 310 C132 350 130 442 172 442 H298 C340 442 338 350 298 310 Z" fill="#ffc078"/>
+    <ellipse cx="235" cy="392" rx="40" ry="47" fill="#fff6e9" stroke="none"/>
+    <!-- 前足 -->
+    <ellipse cx="199" cy="436" rx="27" ry="17" fill="#fff6e9"/>
+    <ellipse cx="271" cy="436" rx="27" ry="17" fill="#fff6e9"/>
+    <!-- 耳 -->
+    <path d="M84 160 C76 104 82 62 96 48 C112 38 158 66 190 98 Z" fill="#ffc078"/>
+    <path d="M386 160 C394 104 388 62 374 48 C358 38 312 66 280 98 Z" fill="#ffc078"/>
+    <path d="M102 128 C98 98 102 80 108 76 C116 74 138 88 154 104 Z" fill="#ffb3b3" stroke="none"/>
+    <path d="M368 128 C372 98 368 80 362 76 C354 74 332 88 316 104 Z" fill="#ffb3b3" stroke="none"/>
+    <!-- 顔 -->
+    <path d="M235 84 C338 84 402 142 402 222 C402 304 328 344 235 344 C142 344 68 304 68 222 C68 142 132 84 235 84 Z" fill="#ffc078"/>
+    <path d="M235 226 C262 226 312 250 312 284 C312 322 276 341 235 341 C194 341 158 322 158 284 C158 250 208 226 235 226 Z" fill="#fff6e9" stroke="none"/>
+    <!-- しま模様 -->
+    <path d="M235 96 V134 M203 102 L208 126 M267 102 L262 126" fill="none" stroke="#ee9a4d" stroke-width="12"/>
+    <!-- 目 -->
+    <g stroke="none">
+      <ellipse cx="156" cy="226" rx="25" ry="30" fill="#4b3027"/>
+      <ellipse cx="314" cy="226" rx="25" ry="30" fill="#4b3027"/>
+      <g fill="#fff">
+        <circle cx="165" cy="214" r="10"/>
+        <circle cx="323" cy="214" r="10"/>
+        <circle cx="147" cy="239" r="5"/>
+        <circle cx="305" cy="239" r="5"/>
+      </g>
+      <!-- ほっぺ -->
+      <ellipse cx="116" cy="272" rx="24" ry="14" fill="#ff9e9e" opacity=".75"/>
+      <ellipse cx="354" cy="272" rx="24" ry="14" fill="#ff9e9e" opacity=".75"/>
+      <!-- 鼻 -->
+      <path d="M223 253 C227 248 243 248 247 253 C248 260 240 267 235 267 C230 267 222 260 223 253 Z" fill="#f58b8b"/>
+    </g>
+    <!-- 口・ひげ -->
+    <path d="M235 268 C234 288 210 290 205 275 M235 268 C236 288 260 290 265 275" fill="none" stroke-width="5"/>
+    <path d="M82 246 L40 238 M82 292 L44 304 M388 246 L430 238 M388 292 L426 304" fill="none" stroke-width="4"/>
+  </g>
+</svg>
