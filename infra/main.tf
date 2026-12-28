@@ -79,13 +79,14 @@ resource "google_cloud_run_v2_service" "app" {
     }
   }
 
-  # 「どのイメージを何%流すか」は GitHub Actions が管理し、Terraform は触らない
+  # 「どのイメージを何%流すか」は GitHub Actions が管理し、Terraform は触らない。
+  # template[0].revision は無視しないこと。gcloud が付けた既存のリビジョン名を
+  # そのまま送ってしまい、設定を変更したときに名前の重複で失敗する。
   lifecycle {
     ignore_changes = [
       client,
       client_version,
       template[0].containers[0].image,
-      template[0].revision,
       traffic,
     ]
   }

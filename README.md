@@ -92,6 +92,9 @@ gcloud run services update-traffic fl-cache --region asia-northeast1 --to-revisi
 `infra/` を編集して `terraform apply` すると、新しい設定のリビジョンができます。
 トラフィックは今のリビジョンに固定されているので、続けて Deploy ワークフローを実行すると切り替わります。
 
+デプロイ後の `terraform plan` には、設定を変えていなくても `revision = "..." -> null` という差分が出ます。
+次のリビジョン名を自動で付け直すためのもので、問題ありません。
+
 ### 削除
 
 ```sh
