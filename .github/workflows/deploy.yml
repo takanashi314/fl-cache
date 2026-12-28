@@ -8,11 +8,12 @@ on:
 permissions:
   contents: read
 
-# 同時に実行するデプロイは1つだけにし、途中で打ち切らない。
-# 待機中に新しい push があれば、古い待機分は飛ばして最新だけをデプロイする。
+# デプロイは1つずつ順番に行い、途中で打ち切らない。
+# queue: max がないと待機できるのは1件だけで、続けて push したときに途中のコミットが飛ばされる。
 concurrency:
   group: deploy
   cancel-in-progress: false
+  queue: max
 
 jobs:
   ci:
