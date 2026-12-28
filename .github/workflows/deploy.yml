@@ -8,7 +8,8 @@ on:
 permissions:
   contents: read
 
-# デプロイは1つずつ順番に行い、途中で打ち切らない
+# 同時に実行するデプロイは1つだけにし、途中で打ち切らない。
+# 待機中に新しい push があれば、古い待機分は飛ばして最新だけをデプロイする。
 concurrency:
   group: deploy
   cancel-in-progress: false
@@ -19,8 +20,15 @@ jobs:
 
   deploy:
     needs: ci
-    # infra/ の構築と Variables の登録が済むまではスキップする
-    if: github.ref == 'refs/heads/main' && vars.GCP_WORKLOAD_IDENTITY_PROVIDER != ''
+    # infra/ の構築と、6つの Variables の登録がすべて済むまではスキップする
+    if: >-
+      github.ref == 'refs/heads/main'
+      && vars.GCP_DEPLOYER_SERVICE_ACCOUNT != ''
+      && vars.GCP_IMAGE != ''
+      && vars.GCP_PROJECT_ID != ''
+      && vars.GCP_REGION != ''
+      && vars.GCP_SERVICE != ''
+      && vars.GCP_WORKLOAD_IDENTITY_PROVIDER != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
